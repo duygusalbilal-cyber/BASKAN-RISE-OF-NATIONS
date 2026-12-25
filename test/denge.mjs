@@ -22,7 +22,7 @@ function oyna() {
     if (q(C.WC) + 1 > q(C.WP) * .95) ist.push(17); if (q(C.HEALTH) < P) ist.push(28); if (q(C.EDU) < P) ist.push(g.seviye >= 7 && P > 100 ? 27 : 26); if (q(C.SAFE) < P * .9) ist.push(29); if (q(C.FUN) < P * .9) ist.push(g.seviye >= 8 && P > 150 ? 32 : 31);
     if (g.O[o.GP] < g.O[o.GC] * 1.05) ist.push(g.aktif(10) && g.seviye >= 8 ? 10 : 9); const jr = q(C.JOBS) / Math.max(1, q(C.WORK));
     if (jr < 1.02) { const T = [4, 5, 6, 7, 8, 12, 11, 21, 22, 23, 24, 25, 18, 20].filter(k => g.def[k].lv <= g.seviye && g.aktif(k) && g.x.kind_count(k) < 7); T.sort((a, b) => g.x.kind_count(a) * 3 - g.x.kind_count(b) * 3 + rnd() - .5); ist.push(T[0]); }
-    if (jr > .95) ist.push(g.aktif(3) && g.seviye >= 9 ? 3 : g.seviye >= 3 ? 2 : 1); if (g.seviye >= 5 && !g.x.kind_count(34)) ist.push(34); if (g.seviye >= 7 && g.x.kind_count(35) < 2) ist.push(35); if (g.seviye >= 12 && g.aktif(36) && !g.x.kind_count(36)) ist.push(36); if (g.seviye >= 18 && g.aktif(37) && !g.x.kind_count(37)) ist.push(37);
+    if (jr > .95) ist.push(g.aktif(3) && g.seviye >= 9 ? 3 : g.seviye >= 3 ? 2 : 1); if (c === 0 && g.seviye >= 3 && !g.x.kind_count(40)) ist.unshift(40); if (g.seviye >= 5 && !g.x.kind_count(34)) ist.push(34); if (g.seviye >= 7 && g.x.kind_count(35) < 2) ist.push(35); if (g.seviye >= 12 && g.aktif(36) && !g.x.kind_count(36)) ist.push(36); if (g.seviye >= 18 && g.aktif(37) && !g.x.kind_count(37)) ist.push(37);
     let oldu = false; for (const k of ist) { if (!k) continue; const i = bos(c); if (i < 0) break; if (g.x.build_cost(k) < g.para) { const r = g.kur(i, k); if (!r) { oldu = true; break; } } else break; }
     if (g.seviye >= 6) { g.kur(c * 83 + 81, 38); g.kur(c * 83 + 82, 39); }
     if (!oldu) { // yükselt ya da bölge aç

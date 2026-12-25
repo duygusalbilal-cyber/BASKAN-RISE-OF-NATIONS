@@ -58,10 +58,12 @@ constexpr Def D[KIND] = {
     /* 37 uzay     */ {60000, 60, 3, 12, 0, -40, -8, 0, 0, G_YOK, 0, G_TEKNO, 3, 0, 60, 0, 300, -3, 9, .5, 20, 4, S_YOK, 18},
 };
 // Limanla havaalanı kıyıdaki özel arsalara kurulur; tablo sonunda ayrı durur
-constexpr int K_LIMAN = 38, K_HAVA = 39, KN = 40;
-constexpr Def DX[2] = {
+constexpr int K_LIMAN = 38, K_HAVA = 39, K_CAMI = 40, KN = 41;
+constexpr Def DX[3] = {
     /* 38 liman     */ {260, 18, .2, 7, 0, -6, -2, 1.5, 0, G_GIDA, 8, G_YOK, 0, 0, 0, 0, 0, -3, 0, 0, 2, 1, S_TURIZM, 6},
     /* 39 havaalanı */ {2200, 28, .7, 11, 0, -14, -4, 4.4, 0, G_YOK, 0, G_YOK, 0, 0, 0, 0, 0, -5, 0, .05, 22, 2, S_TURIZM, 12},
+    // Sonradan eklenen türler: eski kayıtlar bozulmasın diye numara sona eklenir
+    /* 40 cami      */ {24, 9, .012, .3, 0, -.6, -1, 0, 0, G_YOK, 0, G_YOK, 0, 0, 12, 30, 70, 1.5, 0, .03, 1.6, 0, S_YOK, 2},
 };
 constexpr const Def& def(int k) { return k >= KIND ? DX[k - KIND] : D[k]; }
 constexpr double OUTM[6] = {0, 1, 2, 3.2, 4.7, 6.8}, COSTM[6] = {0, 1, 1.9, 5, 13, 34};
@@ -242,7 +244,7 @@ API double upgrade_cost(int i) { if (!okL(i)) return -1; int k = (int)lot(i, LK)
 /** 0 tamam, 1 arsa dolu ya da kapalı, 2 para yetmiyor, 3 seviye yetmiyor, 4 bu tür arsaya kurulmaz, 5 tek olmalı */
 API int can_build(int i, int k) {
     if (!okL(i) || !okK(k)) return 1; int c = i / SLOT, q = i % SLOT; if (S[OPEN + c] < .5 || lot(i, LK) > 0) return 1;
-    if (q == 81 ? k != K_LIMAN : q == 82 ? k != K_HAVA : k >= K_LIMAN) return 4;
+    if (q == 81 ? k != K_LIMAN : q == 82 ? k != K_HAVA : k == K_LIMAN || k == K_HAVA) return 4;
     if (q < 81) { int z = (q / 9 / 3) * 3 + (q % 9) / 3; if (!((int)S[ZONE + c] >> z & 1)) return 1; }
     if ((k == 33 || k == 34 || k == 37) && cnt[k] > 0) return 5;
     if (lvl() < def(k).lv) return 3;

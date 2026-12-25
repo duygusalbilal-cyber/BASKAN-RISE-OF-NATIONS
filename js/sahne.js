@@ -168,6 +168,16 @@ export class Sahne {
   kaliteAyar(q) { this.kalite = q; const m = devicePixelRatio || 1; this.dpr = q === 'ultra' ? Math.min(m, 2.5) : q === 'dusuk' ? Math.min(m, 1.25) : Math.min(m, this.mobil ? 1.75 : 1.5); this.lod = q === 'dusuk' ? .4 : 1; this.post.on = q !== 'dusuk'; this.post.ao = q === 'ultra' || q === 'oto' && !this.mobil; this.ayna.on = q !== 'dusuk'; this.ayna.yari = this.mobil; this.ayK = q === 'ultra' ? .75 : this.mobil ? .32 : .5; this.ad = null; if (this.w) this.boyut(); if (this.trafik) this.nufus(this.nuf || 0); }
   boyut() { const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.w = w; this.h = h; this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(w, h, false); this.post.boyut(w * this.dpr, h * this.dpr); this.ayna.boyut(w * this.dpr * this.ayK, h * this.dpr * this.ayK); this.camera.aspect = w / h; this.camera.fov = w < h ? 38 : 30; this.camera.updateProjectionMatrix(); }
   git(x, z, d, panel) { const c = this.cam; c.ttilt = 0; c.vx = c.vz = 0; if (d) c.tdist = d; const a = c.taz, k = panel ? c.tdist * (this.w < this.h ? .17 : 0) : 0, y = panel && this.w >= this.h ? c.tdist * .1 : 0; c.tx = x + Math.sin(a) * k + Math.cos(a) * y; c.tz = z + Math.cos(a) * k - Math.sin(a) * y; }
+  /** Bir binayı komşularının arkasında kalmadan gösteren açı: 24 yön ve 5 eğim denenir, en açık olan seçilir */
+  acikYon(q, dist, on = 0) {
+    const Y = lotYer(q), h = this.lot[q].h; let en = 1e9, r = [this.cam.taz, 0];
+    for (const t of [-.08, .08, .22, .36, .5]) for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2, e = lerp(.36, .74, clamp((dist - 24) / 130, 0, 1)) + t; let p = (1 - Math.cos(a - on)) * 1.1 + (t + .08) * 4; const sx = Math.sin(a), sz = Math.cos(a), te = Math.tan(e);
+      for (let j = 0; j < 81; j++) { if (j === q) continue; const y = lotYer(j), dx = y.x - Y.x, dz = y.z - Y.z, u = dx * sx + dz * sz, v = Math.abs(dx * sz - dz * sx); if (u < 3 || u > dist || v > 9.5) continue; const ust = this.lot[j].h - (h * .3 + Math.max(0, u - 4.5) * te); if (ust > 0) p += Math.min(ust, 12) * (1 - v / 11); }
+      if (p < en) { en = p; r = [a, t]; }
+    }
+    const c = this.cam.taz; return [c + Math.atan2(Math.sin(r[0] - c), Math.cos(r[0] - c)), r[1]];
+  }
   odak(q, panel = true) { const o = this.lot[q], y = lotYer(q); this.git(y.x - Math.sin(this.cam.taz) * o.h * .2, y.z - Math.cos(this.cam.taz) * o.h * .2, q > 80 ? 82 : clamp(34 + o.h * 1.5, 38, 78), panel); }
   genel() { this.git(0, 0, this.w < this.h ? 132 : 104); }
   sinema(on) { this.cine = on; this.ct = 0; this.ck = 0; if (!on) { this.cam.ttilt = 0; this.cam.tdist = 80; } }

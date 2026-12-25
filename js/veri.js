@@ -1,5 +1,5 @@
 // Oyunun bütün metin ve tanım tabloları. Bina sayıları C++ motorundan okunur (engine/ulke.cpp).
-export const K = { MAHALLE: 1, APARTMAN: 2, REZIDANS: 3, MARKET: 4, KAFE: 5, RESTORAN: 6, GALERI: 7, AVM: 8, CIFTLIK: 9, SERA: 10, MADEN: 11, FABRIKA: 12, TERMIK: 13, GUNES: 14, RUZGAR: 15, NUKLEER: 16, SU: 17, OTEL: 18, MUZE: 19, GAR: 20, EMLAK: 21, IS: 22, BANKA: 23, TEKNO: 24, HOLDING: 25, OKUL: 26, UNI: 27, HASTANE: 28, KARAKOL: 29, ITFAIYE: 30, PARK: 31, STADYUM: 32, SARAY: 33, MECLIS: 34, ASKERI: 35, KULE: 36, UZAY: 37, LIMAN: 38, HAVA: 39 };
+export const K = { MAHALLE: 1, APARTMAN: 2, REZIDANS: 3, MARKET: 4, KAFE: 5, RESTORAN: 6, GALERI: 7, AVM: 8, CIFTLIK: 9, SERA: 10, MADEN: 11, FABRIKA: 12, TERMIK: 13, GUNES: 14, RUZGAR: 15, NUKLEER: 16, SU: 17, OTEL: 18, MUZE: 19, GAR: 20, EMLAK: 21, IS: 22, BANKA: 23, TEKNO: 24, HOLDING: 25, OKUL: 26, UNI: 27, HASTANE: 28, KARAKOL: 29, ITFAIYE: 30, PARK: 31, STADYUM: 32, SARAY: 33, MECLIS: 34, ASKERI: 35, KULE: 36, UZAY: 37, LIMAN: 38, HAVA: 39, CAMI: 40 };
 /** id = motordaki bina numarası */
 export const BINA = [null,
   { id: 'mahalle', ad: 'Mahalle', cat: 'konut', ik: 'house', d: 'Bahçeli evler. İlk vatandaşların buraya yerleşir.' },
@@ -41,6 +41,7 @@ export const BINA = [null,
   { id: 'uzay', ad: 'Uzay Üssü', cat: 'devlet', ik: 'rocket', d: 'Bayrağın yıldızlara ulaşsın.', tek: 'uzay' },
   { id: 'liman', ad: 'Liman', cat: 'turizm', ik: 'anchor', d: 'Depo kapasitesi ve ihracat. Kıyıdaki rıhtıma kurulur.', kiyi: 81 },
   { id: 'hava', ad: 'Havaalanı', cat: 'turizm', ik: 'plane', d: 'Uçaklar turist ve itibar taşır. Kıyıdaki dolguya kurulur.', kiyi: 82 },
+  { id: 'cami', ad: 'Cami', cat: 'kamu', ik: 'cami', d: 'Kubbesi ve minareleriyle mahallenin huzur köşesi. Beş vakit ezanı buradan dinle.' },
 ];
 export const KAT = [['konut', 'Konut', 'house'], ['ticaret', 'Ticaret', 'store'], ['uretim', 'Üretim', 'factory'], ['enerji', 'Enerji, su', 'zap'], ['kamu', 'Kamu', 'heart-pulse'], ['turizm', 'Turizm, ulaşım', 'plane'], ['devlet', 'Devlet', 'landmark']];
 export const MAL = [{ ad: 'Gıda', ik: 'wheat', p: .012 }, { ad: 'Ham madde', ik: 'pickaxe', p: .022 }, { ad: 'Mamul', ik: 'package', p: .055 }, { ad: 'Teknoloji', ik: 'cpu', p: .24 }];
@@ -160,6 +161,7 @@ export const GOREV = [
   { t: 'Perakende şirketini kur', goal: 1, now: g => +!!g.m.sirket[0]?.ad, r: 18, nf: 4, git: 'sirket', y: 'Dükkânları tek marka altında topla.' },
   { t: 'Bir CEO işe al', goal: 1, now: g => g.m.sirket.filter(s => s?.ceo).length, r: 20, nf: 4, git: 'sirket', y: 'CEO olan sektörde para kendiliğinden kasaya girer.' },
   { ...b(26, 1, 'Okul aç', 16), y: 'Ar-Ge puanı okullardan gelir.' },
+  { ...b(40, 1, 'Cami yap', 18, 5), y: 'Beş vakit ezan şehrine huzur versin.' },
   { t: 'İlk bakanını ata', goal: 1, now: g => g.m.bakan.filter(Boolean).length, r: 18, nf: 5, git: 'devlet', y: 'Tek başına ülke yönetilmez.' },
   { t: 'Bir teknoloji geliştir', goal: 1, now: g => g.m.tek.length, r: 25, nf: 5, git: 'arge', y: 'Hızlı inşaat iyi bir başlangıç.' },
   { ...b(28, 1, 'Hastane aç', 26, 4), y: 'Emekliler seni sevsin.' },

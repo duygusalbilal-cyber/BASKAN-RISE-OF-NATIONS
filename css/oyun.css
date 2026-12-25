@@ -88,3 +88,10 @@ input[type=text],textarea{width:100%;background:#07111a;border:1px solid var(--c
 }
 @media(max-height:520px) and (min-width:560px){#ust{flex-wrap:nowrap;height:calc(48px + var(--st))}#kaynak{order:0;flex:1;margin:0;border:0}#panel{left:auto;width:400px;height:auto;top:calc(48px + var(--st));transform:translateX(105%)}#sol,#sag{top:calc(56px + var(--st))}#sag{flex-direction:row}}
 @media(prefers-reduced-motion:reduce){.sk,.hed,#gorevK.tam{animation:none}#panel{transition:none}}
+
+/* cami ve ezan */
+#vakit{display:flex;align-items:center;gap:10px;background:linear-gradient(#123f43,#0c2c33);border:1px solid var(--pirinc);border-radius:3px;padding:8px 14px 8px 10px;max-width:100%;box-shadow:0 6px 22px #0007;animation:gir .35s}#vakit svg{width:26px;height:26px;color:var(--pirinc2)}#vakit small{display:block;font-size:12px;color:#a9cfce}#vakit b{font-size:14.5px;line-height:1.2;display:block}
+#ezan{position:absolute;right:calc(10px + var(--sr));bottom:calc(98px + var(--sb));width:min(410px,calc(100% - 20px));background:linear-gradient(#10202df7,#0b1722fa);border:1px solid var(--ciz);border-top:2px solid var(--pirinc);border-radius:3px;padding:10px;z-index:8;box-shadow:0 14px 50px #000a}.eb{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px 4px}.eb b{display:block;font:700 18px/1.2 Cinzel,serif;color:var(--pirinc2)}.eb small{color:var(--sis);font-size:13px}
+#ezanP{aspect-ratio:16/9;min-height:200px;width:100%;overflow:hidden;background:#07111a;display:grid;place-items:center;text-align:center}#ezanP iframe{width:100%;height:100%;border:0;display:block}#ezanP p{padding:16px;font-size:15px}#ezanP a{color:var(--pirinc2)}.ezanda #sol,.ezanda #sag,.ezanda #etiket,.ezanda #akis{opacity:0;pointer-events:none}.ezanda #etiket *,.ezanda #sol *{pointer-events:none}
+select{font:inherit;font-size:16px;color:var(--fil);background:#07111a;border:1px solid var(--ciz);border-radius:2px;padding:7px 10px;max-width:190px}
+@media(max-width:760px){#ezan{left:10px;right:10px;margin:auto;bottom:calc(84px + var(--sb))}}

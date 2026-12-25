@@ -6,7 +6,7 @@ import { olaySec } from './olay.js';
 const KEY = 'baskan-v1', clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const YIL = 360, DONEM = 4 * YIL, GUNSN = 1.5;
 const yeniMeta = () => ({
-  v: 1, ulkem: null, sirket: Array(6).fill(null), bakan: Array(8).fill(null), aday: {}, yasa: [], sandalye: 54, tek: [], arge: null,
+  v: 2, ulkem: null, sirket: Array(6).fill(null), bakan: Array(8).fill(null), aday: {}, yasa: [], sandalye: 54, tek: [], arge: null,
   ulke: V.ULKE.map(u => ({ rel: u.rel, el: 0, ti: 0, it: 0, pr: 0, prGun: 0, guc: u.guc, son: -99 })), gorev: 0, basarim: [], secim: { gun: DONEM + 90, bonus: 0, kazan: 0, kayip: 0, kamp: {} }, gecici: [], tarih: [], haber: [], odul: { gun: '', seri: 0 },
   yaris: null, yarisKazan: 0, itibar: 0, borcKapat: 0, borsaKar: 0, karar: 0, kosul: {}, ayar: { ses: true, muzik: true, gfx: 'oto', gok: 'oto', hiz: 1 }, miras: 0, t: 0, tur: {}, felaket: null, ipucu: {},
 });
@@ -165,7 +165,8 @@ export class Oyun {
   paket() { return { s: [...this.S], m: this.m, t: Date.now() }; }
   gecerli(d) { return !!d && Array.isArray(d.s) && d.s.length === this.S.length && d.s.every(Number.isFinite) && d.s[0] === this.S[0] && !!d.m?.ulkem; }
   kaydet() { if (this.kilit || !this.m.ulkem) return; try { localStorage.setItem(KEY, JSON.stringify(this.paket())); } catch {} }
-  geriYukle(d) { this.S.set(d.s); this.m = Object.assign(yeniMeta(), d.m); this.m.ayar = Object.assign(yeniMeta().ayar, d.m.ayar); this.hesapla(); }
+  geriYukle(d) { this.S.set(d.s); this.m = Object.assign(yeniMeta(), d.m); if (this.m.v < 2) { if (this.m.gorev > 12) this.m.gorev++; this.m.v = 2; } // cami görevi araya eklendi
+    this.m.ayar = Object.assign(yeniMeta().ayar, d.m.ayar); this.hesapla(); }
   oku() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!this.gecerli(d)) return false; this.geriYukle(d); this.uzak = Math.max(0, (Date.now() - d.t) / 1000); return true; } catch (e) { console.warn('Kayıt okunamadı', e); return false; } }
   sil() { this.kilit = true; try { localStorage.removeItem(KEY); } catch {} }
   kod() { const b = btoa(unescape(encodeURIComponent(JSON.stringify(this.paket())))); return `BASKAN1.${ozet(b)}.${b}`; }
