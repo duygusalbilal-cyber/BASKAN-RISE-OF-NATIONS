@@ -1,0 +1,20 @@
+{
+  "comfyui": "http://127.0.0.1:8188",
+  "workflows": {
+    "portrait": "realvisxl.json",
+    "video": "wan22-gguf.json",
+    "upscale": "ultrasharp.json",
+    "interpolate": "rife.json"
+  },
+  "speech": {
+    "engine": "chatterbox",
+    "language": "tr"
+  },
+  "transcription": {
+    "engine": "faster-whisper",
+    "language": "tr"
+  },
+  "media": {
+    "engine": "ffmpeg"
+  }
+}
