@@ -1,0 +1,6 @@
+<!doctype html><html><head><style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100%;height:100%;display:block}</style><script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script></head><body><canvas id="c"></canvas><script type="module">
+import { Sahne } from '../js/sahne.js'; const P=new URLSearchParams(location.search); const s=new Sahne(document.getElementById('c')); await s.yukle(); s.kaliteAyar(P.get('q')||'ultra'); 
+s.sehir(P.get('tip')||'kiyi', +(P.get('z')||511)); const x=s.bayrakCv.getContext('2d'); x.fillStyle='#c8102e'; x.fillRect(0,0,384,256); x.fillStyle='#f2bb3f'; x.beginPath(); x.arc(192,128,60,0,7); x.fill(); s.bayrakTex.needsUpdate=true;
+const L=(P.get('l')||'').split(',').filter(Boolean); for(let q=0;q<83;q++){ const [k,lv]=(L[q%(L.length||1)]||'0:0').split(':').map(Number); if(q<81) s.arsa(q,k,lv,false); } if(P.get('k')) { s.arsa(81,38,4,false); s.arsa(82,39,3,false);} s.nufus(+(P.get('n')||300)); window.S=s; s.guncelle(.016);
+window.kare=(n=1,dt=.033)=>{ s.cizme=true; for(let i=0;i<n-1;i++) s.guncelle(dt); s.cizme=false; s.guncelle(dt); return [s.renderer.info.render.calls, s.renderer.info.render.triangles]; }; window.hazir=1;
+</script></body></html>

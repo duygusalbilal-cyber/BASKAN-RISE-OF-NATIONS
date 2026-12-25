@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>BAŞKAN: Rise of Nations</title>
+<meta name="description" content="Bir zamanlar patrondun. Şimdi bir ülkenin kaderi senin ellerinde. Tarayıcıda oynanan 3B ülke kurma ve yönetme oyunu.">
+<meta name="theme-color" content="#081018">
+<meta property="og:title" content="BAŞKAN: Rise of Nations"><meta property="og:description" content="Bir zamanlar patrondun. Şimdi bir ülkenin kaderi senin ellerinde."><meta property="og:image" content="icons/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BAŞKAN">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/barlow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/oyun.css?v=1">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="yuk">
+<canvas id="view" aria-label="3B şehir"></canvas>
+<div id="etiket"></div>
+<header id="ust">
+  <button id="ulkeB" data-a="panel" data-p="ulke" aria-label="Ülke bilgileri"></button>
+  <div id="kaynak"></div>
+  <div id="zaman"><button data-a="hiz" data-v="0" aria-label="Duraklat"></button><button data-a="hiz" data-v="1" aria-label="Normal hız"></button><button data-a="hiz" data-v="2" aria-label="Hızlı"></button><button data-a="hiz" data-v="3" aria-label="Çok hızlı"></button></div>
+</header>
+<div id="sol"><button id="gorevK" data-a="gorevK"></button><div id="uyari"></div><button id="olayK" data-a="olayAc" hidden></button></div>
+<div id="sag"><button data-a="panel" data-p="sehir" id="sehirB" aria-label="Şehirler"></button><button data-a="sinema" id="sinB" aria-label="Sinema modu"></button><button data-a="panel" data-p="ayar" id="ayarB" aria-label="Ayarlar"></button></div>
+<div id="kip" hidden></div>
+<div id="akis" aria-live="polite"></div>
+<section id="panel" aria-live="off"><div class="tut"></div><div id="panelIc"></div></section>
+<nav id="dock"></nav>
+<div id="toast" aria-live="assertive"></div>
+<div id="modal" hidden><div id="modalIc" role="dialog" aria-modal="true"></div></div>
+<div id="perde"></div>
+<div id="acilis"><div class="ac-ic"><img src="icons/icon-512.png" alt="BAŞKAN: Rise of Nations" width="512" height="512"><p id="acT">Harita çiziliyor</p><em><u id="acB"></u></em></div></div>
+<div id="kurulus" hidden></div>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>
