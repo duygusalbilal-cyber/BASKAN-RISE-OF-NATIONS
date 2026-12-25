@@ -19,7 +19,7 @@ Tarayıcıda, telefonda ve bilgisayarda oynanan 3B ülke kurma ve yönetme oyunu
     node test/denge.mjs 120      # 120 dakikalık oyunu yapay oyuncuyla oynatır
     python3 -m http.server 8080  # yerelde aç
 
-GitHub Pages siteyi `main` dalından yayınlar; GitHub Actions her gönderimde motoru derleyip kuralları sınar. C++ değişince `engine/build.sh` çalıştırıp `.wasm` dosyalarını da gönder.
+`main` dalına her gönderimde GitHub Actions motoru derler, sınar ve siteyi yayınlar.
 
 ## Lisanslar
 
