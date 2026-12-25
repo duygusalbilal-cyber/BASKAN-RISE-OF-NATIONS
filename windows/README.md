@@ -1,0 +1,3 @@
+# BAŞKAN Windows Edition — başlangıç
+Windows x64, .NET 8 SDK ve WebView2 Runtime gerektirir. PowerShell ile windows/build.ps1 çalıştırın. Çıktı dist-windows/BASKAN.exe. Yerel oyun dosyaları paketlenir. Mevcut Three.js/WebGL kodu korunmuştur; ANGLE D3D11 tercih edilir, kesin OpenGL bağımsızlığı henüz doğrulanmamıştır.
+AI: ComfyUI yerel 8188 portunda ayrı çalışır. ai/comfy_client.py API biçimindeki iş akışlarını gönderir. RealVisXL V5, Wan 2.2 GGUF, UltraSharp, RIFE, Chatterbox, Faster Whisper ve FFmpeg hedef bileşenlerdir; modeller, özel düğümler ve oyun içi bağlantılar henüz kurulmamıştır. Windows testi ve kurulum paketi bekliyor.
