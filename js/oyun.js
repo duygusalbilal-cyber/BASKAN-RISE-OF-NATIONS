@@ -8,7 +8,7 @@ export const YIL = 360, DONEM = 4 * YIL, GUNSN = 1.5;
 const yeniMeta = () => ({
   v: 2, ulkem: null, sirket: Array(6).fill(null), bakan: Array(8).fill(null), aday: {}, yasa: [], sandalye: 54, tek: [], arge: null,
   ulke: V.ULKE.map(u => ({ rel: u.rel, el: 0, ti: 0, it: 0, pr: 0, prGun: 0, guc: u.guc, son: -99 })), gorev: 0, basarim: [], secim: { gun: DONEM + 90, bonus: 0, kazan: 0, kayip: 0, kamp: {} }, gecici: [], tarih: [], haber: [], odul: { gun: '', seri: 0 },
-  yaris: null, yarisKazan: 0, itibar: 0, borcKapat: 0, borsaKar: 0, karar: 0, kosul: {}, ayar: { ses: true, muzik: true, gfx: 'oto', gok: 'oto', hiz: 1 }, miras: 0, t: 0, tur: {}, felaket: null, ipucu: {},
+  yaris: null, yarisKazan: 0, itibar: 0, borcKapat: 0, borsaKar: 0, karar: 0, kosul: {}, ayar: { ses: true, muzik: true, gfx: 'oto', gok: 'oto', hiz: 1, otoYukselt: false, otoYukseltRezerv: 25 }, miras: 0, t: 0, tur: {}, felaket: null, ipucu: {},
 });
 
 export class Oyun {
@@ -54,6 +54,27 @@ export class Oyun {
     this.yay('insa', i, k); return '';
   }
   yukselt(i) { const r = this.x.upgrade(i); if (r) return r === 2 ? 'Kasada yeterli para yok' : 'Şu an yükseltilemez'; this.yay('insa', i, this.lot(i, 0)); return ''; }
+  // Her oyun günü, gerçek motor bedelleriyle yalnızca uygun binaları yükselt.
+  otomatikYukselt() {
+    const a = this.m.ayar;
+    if (!this.m.ulkem || a.otoYukselt !== true || !(this.para > 0)) return 0;
+    const oran = [0, 25, 50].includes(a.otoYukseltRezerv) ? a.otoYukseltRezerv : 25;
+    const rezerv = this.para * oran / 100, aday = [];
+    for (let i = 0; i < NL; i++) {
+      if (this.S[I.OPEN + Math.floor(i / SLOT)] < .5 || !this.lot(i, 0)) continue;
+      const l = this.lot(i, 1);
+      if (l < 1 || l >= 5 || this.lot(i, 2) > 0) continue;
+      const c = this.x.upgrade_cost(i);
+      if (c > 0 && Number.isFinite(c)) aday.push({ i, l, c });
+    }
+    aday.sort((a, b) => a.l - b.l || a.c - b.c || a.i - b.i);
+    let n = 0;
+    for (const { i } of aday) {
+      const c = this.x.upgrade_cost(i);
+      if (c > 0 && c <= this.para - rezerv && !this.yukselt(i)) n++;
+    }
+    return n;
+  }
   yik(i) { if (!this.x.demolish(i)) return 'Köşk yıkılamaz'; this.yay('yik', i); return ''; }
   onar(i) { if (!this.x.repair(i)) return 'Kasada yeterli para yok'; this.yay('onar', i); return ''; }
   topla(i) { const v = this.x.collect(i); if (v > 0) this.yay('topla', i, v); return v; }
@@ -143,6 +164,7 @@ export class Oyun {
     this.olayT -= sn; if (this.olayT <= 0 && this.O[o.POP] > 9 && this.secimKalan() > 6) { this.olayT = 62 + this.rnd() * 40; const q = olaySec(this); if (q) this.yay('olay', q); }
   }
   gunluk1() {
+    this.otomatikYukselt();
     const m = this.m, g = this.gun, n = m.gecici.length; m.gecici = m.gecici.filter(q => q.son > g); if (m.zayif > 0) m.zayif--; if (n !== m.gecici.length || m.zayif === 0) { if (m.zayif === 0) delete m.zayif; this.hesapla(); }
     for (let k = 0; k < 4; k++) { const p = this.S[I.PRICE + k]; this.fiyatHiz[k] = this.fiyatHiz[k] * .9 + (this.rnd() - .5) * .014 + (1 - p) * .004; this.S[I.PRICE + k] = clamp(p + this.fiyatHiz[k], .55, 1.75); }
     m.sirket.forEach(s => { if (!s) return; const hd = 1 + (this.S[I.HAPPY] - 55) * .005 + (15 - this.S[I.RATE]) * .01 + s.lv * .02; s.hiz = s.hiz * .88 + (this.rnd() - .5) * .03 + (hd - s.fiyat) * .006; s.fiyat = clamp(s.fiyat + s.hiz * .6, .35, 2.6); });

@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
       - run: node --check js/main.js
       - run: node --check js/panel.js
+      - run: node --check js/oyun.js
+      - run: node test/otomatik-yukselt.mjs
       - run: node test/denge.mjs
       - uses: actions/setup-dotnet@v4
         with:

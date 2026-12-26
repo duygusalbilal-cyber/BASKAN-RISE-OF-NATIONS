@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { Oyun } from '../js/oyun.js';
+import { I, SLOT } from '../js/motor.js';
+import { PANEL } from '../js/panel.js';
+const lots = new Map([[0,[1, 2, 0, 20]], [1,[1, 1, 0, 40]], [2,[1, 5, 0, 1]], [3,[1, 1, 3, 1]], [4,[1, 0, 0, 1]], [SLOT,[1, 1, 0, 10]], [2*SLOT,[1, 1, 0, 1]]]);
+const calls = [];
+const g = { m:{ulkem:{},ayar:{otoYukselt:false,otoYukseltRezerv:25}}, para:80, S:[], lot(i,f){return lots.get(i)?.[f] || 0}, x:{upgrade_cost(i){return lots.get(i)?.[3] || -1}}, yukselt(i){this.para-=this.x.upgrade_cost(i);lots.get(i)[2]=3;calls.push(i);return ''}, sehirAd(c){return 'Şehir '+c} };
+g.S[I.OPEN] = g.S[I.OPEN+1] = 1; g.S[I.OPEN+2]=g.S[I.OPEN+3]=0;
+const run = () => Oyun.prototype.otomatikYukselt.call(g);
+assert.equal(run(),0); assert.equal(g.para,80);
+g.m.ayar.otoYukselt=true; assert.equal(run(),2); assert.deepEqual(calls,[SLOT,1]); assert.equal(g.para,30);
+assert.equal(run(),1); assert.deepEqual(calls,[SLOT,1,0]); assert.equal(g.para,10); assert.equal(run(),0);
+assert.match(PANEL.yukseltme(g,{sehir:0}),/data-a="otoYukselt" aria-pressed="true"/);
+assert.match(PANEL.yukseltme(g,{sehir:0}),/Durdur/);
+g.m.ayar.otoYukselt=false; assert.match(PANEL.yukseltme(g,{sehir:0}),/data-a="otoYukselt" aria-pressed="false"/);
+console.log('Otomatik yükseltme: bütçe, öncelik, kapalı şehirler, inşaatlar, seviye sınırı ve panel OK');

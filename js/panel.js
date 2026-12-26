@@ -25,10 +25,10 @@ function ezanKarti(g) {
   const il = g.m.ayar.il || 'İstanbul', v = vakitler(il), n = simdi().dk, s = v ? v.findIndex(t => t > n) : -1, k = v ? (s < 0 ? 0 : s) : -1, kal = k < 0 ? 0 : (v[k] - n + 1440) % 1440, ac = g.m.ayar.ezan !== false;
   return `<div class="kt"><h3>${v ? `${EZAN[k].ad} ezanına ${kal >= 60 ? Math.floor(kal / 60) + ' sa ' : ''}${kal % 60} dk` : 'Beş vakit ezan'}</h3>${v ? '' : '<p>Vakitler alınıyor. İnternet yoksa saatler görünmez.</p>'}<div>${EZAN.map((e, i) => `<div class="st${i === k ? ' sar' : ''}"><span>${ik(e.ik)}<span><b>${e.ad}${v ? ' ' + saat(v[i]) : ''}</b><small class="sis" style="display:block">${e.makam} makamı</small></span></span><button class="d ky" data-a="ezan" data-v="${i}">Dinle</button></div>`).join('')}</div><div class="st"><span>Şehir</span><select data-in="il" aria-label="Ezan vakti şehri">${IL.map(q => `<option${q === il ? ' selected' : ''}>${q}</option>`).join('')}</select></div><div class="st"><span>Vakit girince haber ver</span><div class="mod">${[['true', 'Açık'], ['false', 'Kapalı']].map(([m, t]) => `<button data-a="ezanAc" data-v="${m}" class="${String(ac) === m ? 'on' : ''}">${t}</button>`).join('')}</div></div><p>Okuyan: İsmail Coşar. Kayıtlar YouTube'da Genç Öncüler kanalından çalınır.</p></div>`;
 }
-export const PANEL = {
-  insa(g, u) {
-    const T = bas('İnşa et', `<span class="sis say">${para(g.para)}</span>`, sekme([['yukseltme', 'Yükseltme', 'chevrons-right'], ...V.KAT.map(k => [k[0], k[1], k[2]])], u.kat, 'kat'));
-    if (u.kat === 'yukseltme') {
+function yukseltmeIcerik(g, u) {
+      const auto = g.m.ayar.otoYukselt === true;
+      const reserve = [0, 25, 50].includes(g.m.ayar.otoYukseltRezerv) ? g.m.ayar.otoYukseltRezerv : 25;
+      const controls = `<div class="kt oto-yukselt"><div class="oto-bas"><span><b>Otomatik yükseltme</b><small class="${auto ? 'iyi' : 'sis'}">${auto ? 'Açık' : 'Kapalı'}</small></span><button class="d ${auto ? 'iki' : ''}" data-a="otoYukselt" aria-pressed="${auto}">${auto ? 'Durdur' : 'Otomatik yükselt'}</button></div><p>Her oyun günü tüm açık şehirlerde uygun binalar 5. seviyeye doğru yükseltilir. Önce düşük seviyeliler seçilir.</p><div class="oto-rezerv"><small>Her tur kasada kalsın:</small>${[0, 25, 50].map(v => `<button class="iki ${v === reserve ? 'on' : ''}" data-a="otoRezerv" data-v="${v}" aria-pressed="${v === reserve}">% ${v}</button>`).join('')}</div></div>`;
       const rows = [];
       for (const city of [u.sehir, ...[0,1,2,3].filter(c => c !== u.sehir)]) {
         if (!g.S[I.OPEN + city]) continue;
@@ -43,8 +43,14 @@ export const PANEL = {
         }
         if (buildings.length) rows.push(`<h3 style="margin:12px 0 8px">${esc(g.sehirAd(city))}</h3>` + buildings.join(''));
       }
-      return T + (rows.length ? rows.join('') : '<div class="kt"><p>Henüz yükseltilecek bina yok. Önce bir bina inşa et.</p></div>');
+      return controls + (rows.length ? rows.join('') : '<div class="kt"><p>Henüz yükseltilecek bina yok. Önce bir bina inşa et.</p></div>');
     }
+
+export const PANEL = {
+  yukseltme(g, u) { return bas('Yükseltme', `<span class="sis say">${para(g.para)}</span>`) + yukseltmeIcerik(g, u); },
+  insa(g, u) {
+    const T = bas('İnşa et', `<span class="sis say">${para(g.para)}</span>`, sekme([['yukseltme', 'Yükseltme', 'chevrons-right'], ...V.KAT.map(k => [k[0], k[1], k[2]])], u.kat, 'kat'));
+    if (u.kat === 'yukseltme') return T + yukseltmeIcerik(g, u);
     const L = BINA.map((b, k) => [b, k]).filter(([b]) => b && b.cat === u.kat); return T + `<div class="ks">${L.map(([b, k]) => {
       const d = g.def[k], c = g.x.build_cost(k), sv = g.seviye < d.lv, tk = !g.aktif(k), tek = [33, 34, 37].includes(k) && g.x.kind_count(k) > 0, kl = sv ? `Devlet seviyesi ${d.lv}` : tk ? `Ar-Ge: ${V.TEK.find(t => t.id === b.tek).ad}` : tek ? 'Zaten kuruldu' : ''; const n = g.x.kind_count(k), im = u.resim(b.id);
       return `<button class="kart ${kl ? 'kil' : ''}" data-a="${kl ? 'kilit' : 'binaSec'}" data-v="${k}" data-t="${kl}"><div class="rs">${im ? `<img src="${im}" alt="">` : ik(b.ik)}</div>${kl ? `<div class="kl">${ik('lock')}${kl}</div>` : n ? `<span class="ad">${n}</span>` : ''}<div class="g"><b>${b.ad}</b><div class="oz">${ozellik(g, k)}</div><span class="fy ${c > g.para ? 'az' : ''}">${para(c)}</span></div></button>`; }).join('')}</div>`;
