@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [windows-edition]
-    paths: ['windows/**', '.github/workflows/windows-build.yml']
+    paths: ['windows/**', 'js/**', 'css/**', 'index.html', 'test/**', 'engine/**', '*.wasm', '.github/workflows/windows-build.yml']
 permissions:
   contents: read
 jobs:
@@ -11,6 +11,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check js/main.js
+      - run: node --check js/panel.js
+      - run: node test/denge.mjs
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
