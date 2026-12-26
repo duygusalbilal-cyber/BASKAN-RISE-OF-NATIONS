@@ -27,7 +27,25 @@ function ezanKarti(g) {
 }
 export const PANEL = {
   insa(g, u) {
-    const L = BINA.map((b, k) => [b, k]).filter(([b]) => b && b.cat === u.kat); return bas('İnşa et', `<span class="sis say">${para(g.para)}</span>`, sekme(V.KAT.map(k => [k[0], k[1], k[2]]), u.kat, 'kat')) + `<div class="ks">${L.map(([b, k]) => {
+    const T = bas('İnşa et', `<span class="sis say">${para(g.para)}</span>`, sekme([['yukseltme', 'Yükseltme', 'chevrons-right'], ...V.KAT.map(k => [k[0], k[1], k[2]])], u.kat, 'kat'));
+    if (u.kat === 'yukseltme') {
+      const rows = [];
+      for (const city of [u.sehir, ...[0,1,2,3].filter(c => c !== u.sehir)]) {
+        if (!g.S[I.OPEN + city]) continue;
+        const buildings = [];
+        for (let q = 0; q < SLOT; q++) {
+          const i = city * SLOT + q, k = g.lot(i, 0), b = BINA[k];
+          if (!k || !b) continue;
+          const l = g.lot(i, 1), p = g.lot(i, 2), cost = g.x.upgrade_cost(i);
+          const ready = l > 0 && l < 5 && p <= 0 && cost > 0 && cost <= g.para;
+          const label = p > 0 ? (l ? 'Yükseliyor' : 'İnşaat sürüyor') : l >= 5 ? 'En üst seviye' : cost <= 0 ? 'Yükseltilemez' : 'Yükselt';
+          buildings.push(`<div class="kt"><div class="ks2"><span class="lg" style="display:grid;place-items:center;color:var(--pirinc)">${ik(b.ik)}</span><span><b>${esc(b.ad)}</b><small>Arsa ${q + 1} · ${l ? 'Seviye ' + l + '/5' : 'İnşaat'}</small></span><button class="d ky" data-a="listedenYukselt" data-v="${i}" ${ready ? '' : 'disabled'}>${label}${p <= 0 && l > 0 && l < 5 && cost > 0 ? '<small>' + para(cost) + '</small>' : ''}</button></div>${p > 0 ? '<p>' + num(Math.ceil(p)) + ' gün kaldı.</p>' : ''}</div>`);
+        }
+        if (buildings.length) rows.push(`<h3 style="margin:12px 0 8px">${esc(g.sehirAd(city))}</h3>` + buildings.join(''));
+      }
+      return T + (rows.length ? rows.join('') : '<div class="kt"><p>Henüz yükseltilecek bina yok. Önce bir bina inşa et.</p></div>');
+    }
+    const L = BINA.map((b, k) => [b, k]).filter(([b]) => b && b.cat === u.kat); return T + `<div class="ks">${L.map(([b, k]) => {
       const d = g.def[k], c = g.x.build_cost(k), sv = g.seviye < d.lv, tk = !g.aktif(k), tek = [33, 34, 37].includes(k) && g.x.kind_count(k) > 0, kl = sv ? `Devlet seviyesi ${d.lv}` : tk ? `Ar-Ge: ${V.TEK.find(t => t.id === b.tek).ad}` : tek ? 'Zaten kuruldu' : ''; const n = g.x.kind_count(k), im = u.resim(b.id);
       return `<button class="kart ${kl ? 'kil' : ''}" data-a="${kl ? 'kilit' : 'binaSec'}" data-v="${k}" data-t="${kl}"><div class="rs">${im ? `<img src="${im}" alt="">` : ik(b.ik)}</div>${kl ? `<div class="kl">${ik('lock')}${kl}</div>` : n ? `<span class="ad">${n}</span>` : ''}<div class="g"><b>${b.ad}</b><div class="oz">${ozellik(g, k)}</div><span class="fy ${c > g.para ? 'az' : ''}">${para(c)}</span></div></button>`; }).join('')}</div>`;
   },
