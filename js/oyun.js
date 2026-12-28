@@ -125,6 +125,27 @@ export class Oyun {
     this.haber(ok ? `Seçim zaferi: %${V.num(oy, 1)}` : `Seçim kaybedildi: %${V.num(oy, 1)}. Koalisyon hükümeti kuruldu`, ok ? 'iyi' : 'kotu'); this.hesapla(); this.yay('secim', { ok, oy }); return { ok, oy };
   }
   // ---------- görev, ödül, başarım, miras ----------
+  planBaslat(zor) {
+    if (this.m.plan) return;
+    this.m.plan = { zor, son: Math.floor(this.gun) + 90, seri: 0,
+      hedef: Math.max(1, this.O[o.GDP]) * (zor ? 1.15 : 1.05) };
+  }
+  planKontrol() {
+    const p = this.m.plan;
+    if (!p) return;
+    const gun = Math.floor(this.gun);
+    const uygun = this.O[o.GDP] >= p.hedef && this.S[I.HAPPY] >= (p.zor ? 65 : 55);
+    p.seri = uygun ? p.seri + 1 : 0;
+    if (gun <= p.son && p.seri >= 7) {
+      const nf = p.zor ? 15 : 6;
+      this.S[I.NUFUZ] += nf;
+      this.m.planZafer = (this.m.planZafer || 0) + 1;
+      this.haber(`Kalkınma planı tamamlandı! +${nf} nüfuz`);
+    } else if (gun >= p.son) {
+      this.haber('Kalkınma planının süresi doldu', 'kotu');
+    } else return;
+    delete this.m.plan;
+  }
   gorev() { return V.GOREV[this.m.gorev]; }
   gorevOdul(q) { return Math.max(q.r, this.O[o.NET] * 14); }
   gorevAl() { const q = this.gorev(); if (!q || q.now(this) < q.goal) return 0; const r = this.gorevOdul(q); this.x.add_money(r); this.S[I.NUFUZ] += q.nf; this.x.add_xp(3 + this.m.gorev * .8); this.m.gorev++; this.yay('gorev', q, r); return r; }
@@ -143,6 +164,7 @@ export class Oyun {
     this.olayT -= sn; if (this.olayT <= 0 && this.O[o.POP] > 9 && this.secimKalan() > 6) { this.olayT = 62 + this.rnd() * 40; const q = olaySec(this); if (q) this.yay('olay', q); }
   }
   gunluk1() {
+    this.planKontrol();
     const m = this.m, g = this.gun, n = m.gecici.length; m.gecici = m.gecici.filter(q => q.son > g); if (m.zayif > 0) m.zayif--; if (n !== m.gecici.length || m.zayif === 0) { if (m.zayif === 0) delete m.zayif; this.hesapla(); }
     for (let k = 0; k < 4; k++) { const p = this.S[I.PRICE + k]; this.fiyatHiz[k] = this.fiyatHiz[k] * .9 + (this.rnd() - .5) * .014 + (1 - p) * .004; this.S[I.PRICE + k] = clamp(p + this.fiyatHiz[k], .55, 1.75); }
     m.sirket.forEach(s => { if (!s) return; const hd = 1 + (this.S[I.HAPPY] - 55) * .005 + (15 - this.S[I.RATE]) * .01 + s.lv * .02; s.hiz = s.hiz * .88 + (this.rnd() - .5) * .03 + (hd - s.fiyat) * .006; s.fiyat = clamp(s.fiyat + s.hiz * .6, .35, 2.6); });
