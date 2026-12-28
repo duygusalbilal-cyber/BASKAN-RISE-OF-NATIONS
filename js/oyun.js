@@ -1,3 +1,4 @@
+import {projeler,ilerle} from './projeler.js';
 // Ülke yönetimi sistemleri: şirketler, kabine, meclis, Ar-Ge, diplomasi, seçim, görevler. DOM kullanmaz.
 import { I, LF, SLOT, NL, o, OC, C, motorYukle } from './motor.js';
 import * as V from './veri.js';
@@ -35,6 +36,7 @@ export class Oyun {
     if (m.ulkem) etki(V.ILKE.find(i => i.id === m.ulkem.ilke)?.fx);
     for (const t of m.tek) etki(V.TEK.find(q => q.id === t)?.fx);
     for (const y of m.yasa) etki(V.YASA.find(q => q.id === y)?.fx);
+    for(const i of new Set(m.eserler)) etki(projeler[i]?.fx);
     for (const g of m.gecici) etki(g.fx);
     m.ulke.forEach((u, i) => { const d = V.ULKE[i]; if (u.ti) { etki(d.fx); etki('EXP*1.05'); } if (u.pr === 2) etki(d.pfx); if (u.it) etki('DEF*1.12 NUF*1.06'); if (u.el) etki('NUF*1.05'); });
     m.sirket.forEach((s, i) => { S[I.AUTO + i] = s?.ceo ? 1 : 0; if (!s) return; let q = 1.1 + .07 * (s.lv - 1); if (s.ceo) { const h = V.CEO_HUY[s.ceo.huy]; q *= h.g; if (h.h) etki('HAPPY+' + h.h); if (h.s) etki('SCI*' + h.s); } etki(`SEC${i}*${(q * (1 - s.halk * .005)).toFixed(4)}`); });
@@ -164,6 +166,7 @@ export class Oyun {
     this.olayT -= sn; if (this.olayT <= 0 && this.O[o.POP] > 9 && this.secimKalan() > 6) { this.olayT = 62 + this.rnd() * 40; const q = olaySec(this); if (q) this.yay('olay', q); }
   }
   gunluk1() {
+    ilerle(this);
     this.planKontrol();
     const m = this.m, g = this.gun, n = m.gecici.length; m.gecici = m.gecici.filter(q => q.son > g); if (m.zayif > 0) m.zayif--; if (n !== m.gecici.length || m.zayif === 0) { if (m.zayif === 0) delete m.zayif; this.hesapla(); }
     for (let k = 0; k < 4; k++) { const p = this.S[I.PRICE + k]; this.fiyatHiz[k] = this.fiyatHiz[k] * .9 + (this.rnd() - .5) * .014 + (1 - p) * .004; this.S[I.PRICE + k] = clamp(p + this.fiyatHiz[k], .55, 1.75); }

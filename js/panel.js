@@ -1,3 +1,4 @@
+import {projeler,butce} from './projeler.js';
 // Panel içerikleri: her fonksiyon oyunun o anki durumundan HTML üretir. Tıklamalar data-a ile main.js'e gider.
 import * as V from './veri.js';
 import { I, o, C, SLOT, NL } from './motor.js';
@@ -66,7 +67,7 @@ export const PANEL = {
     const y = g.m.yaris; return bas('Dünya', `<span class="rozet p">${g.sira()}. sıra</span>`, T) + (y ? `<div class="kt"><h3>${V.ULKE[y.i].ad} ile yarış</h3><p>${Math.max(0, Math.ceil(y.son - g.gun))} gün kaldı. Hedef ${para(y.hedef)}, şimdi ${para(O[o.GDP])}.</p>${cubuk((O[o.GDP] - y.g0) / (y.hedef - y.g0), 'y')}</div>` : '') + g.siralama().map((s, n) => { const i = s.i; return `<button class="kt ks2" style="width:100%;margin-bottom:6px;padding:9px 12px${i < 0 ? ';border-color:var(--pirinc)' : ''}" ${i < 0 ? '' : `data-a="ulkeSec" data-v="${i}"`}><span class="lg">${bayrakSvg(i < 0 ? g.m.ulkem.bayrak : V.ULKE[i].f)}</span><span><b>${n + 1}. ${esc(s.ad)}</b><small>${i < 0 ? 'Senin ülken' : `${V.ULKE[i].huy}, ilişki <span class="${g.m.ulke[i].rel >= 0 ? 'iyi' : 'kotu'}">${num(g.m.ulke[i].rel)}</span>${g.m.ulke[i].it ? ', müttefik' : g.m.ulke[i].ti ? ', ticaret ortağı' : g.m.ulke[i].el ? ', elçilik' : ''}`}</small></span><b class="say">${num(s.guc)}</b></button>`; }).join('');
   },
   gorev(g) {
-    const w = g.m.odul, al = w.gun === g.gunluk(), n = al ? w.seri : w.gun === g.gunluk(1) ? w.seri % 7 + 1 : 1, k = g.m.gorev; return bas('Görevler') + planKarti(g) + V.GOREV.slice(k, k + 4).map((q, j) => { const v = Math.min(q.now(g), q.goal), ok = !j && v >= q.goal; return `<div class="kt" ${j ? 'style="opacity:.55"' : ''}><h3>${q.t}</h3><p>${j ? 'Sıradaki görev' : q.y || ''}</p>${j ? '' : `${cubuk(v / q.goal)}<div class="sr" style="margin-top:10px"><span class="sis say" style="flex:1">${num(v)} / ${num(q.goal)}</span><button class="d ky" data-a="gorevAl" ${ok ? '' : 'disabled'}>${para(g.gorevOdul(q))} ve ${q.nf} nüfuz</button></div>`}</div>`; }).join('') + (k >= V.GOREV.length ? '<div class="kt"><h3>Bütün görevler tamam</h3><p>Tarih kitapları seni yazıyor.</p></div>' : '')
+    const w = g.m.odul, al = w.gun === g.gunluk(), n = al ? w.seri : w.gun === g.gunluk(1) ? w.seri % 7 + 1 : 1, k = g.m.gorev; return bas('Görevler') + planKarti(g) + projeKarti(g) + V.GOREV.slice(k, k + 4).map((q, j) => { const v = Math.min(q.now(g), q.goal), ok = !j && v >= q.goal; return `<div class="kt" ${j ? 'style="opacity:.55"' : ''}><h3>${q.t}</h3><p>${j ? 'Sıradaki görev' : q.y || ''}</p>${j ? '' : `${cubuk(v / q.goal)}<div class="sr" style="margin-top:10px"><span class="sis say" style="flex:1">${num(v)} / ${num(q.goal)}</span><button class="d ky" data-a="gorevAl" ${ok ? '' : 'disabled'}>${para(g.gorevOdul(q))} ve ${q.nf} nüfuz</button></div>`}</div>`; }).join('') + (k >= V.GOREV.length ? '<div class="kt"><h3>Bütün görevler tamam</h3><p>Tarih kitapları seni yazıyor.</p></div>' : '')
       + `<div class="kt"><h3>Günlük kararname</h3><p>Her gün gel, ödül büyüsün.</p><div class="gun">${[1, 2, 3, 4, 5, 6, 7].map(d => `<span class="${d < n || al && d === n ? 'ok' : d === n ? 'bu' : ''}">${d}. gün</span>`).join('')}</div><button class="d gen" data-a="odul" ${al ? 'disabled' : ''}>${al ? 'Yarın yine gel' : `Al: ${para(Math.max(8, g.O[o.NET] * 40) * n)}`}</button></div><div class="kt"><h3>Başarımlar ${g.m.basarim.length}/${V.BASARIM.length}</h3><div>${V.BASARIM.map((b, i) => `<div class="st" style="${g.m.basarim.includes(i) ? '' : 'opacity:.5'}"><span>${ik(g.m.basarim.includes(i) ? 'award' : 'lock')}<span><b>${b[0]}</b><small class="sis" style="display:block">${b[1]}</small></span></span></div>`).join('')}</div></div>`;
   },
   ulke(g, u) {
@@ -87,4 +88,22 @@ function planKarti(g) {
     <p>Ekonomi · ${para(g.O[o.GDP])} / ${para(p.hedef)}</p>${cubuk(g.O[o.GDP]/p.hedef)}
     <p>Memnuniyet · ${yuz(g.S[I.HAPPY])} / %${h}</p>${cubuk(g.S[I.HAPPY]/h)}
     <p>Kesintisiz seri · ${p.seri} / 7 gün</p>${cubuk(p.seri/7)}</div>`;
+}
+
+function projeKarti(g){
+  const a=g.m.santiye, eserler=g.m.eserler||[];
+  const dugme=(t,i,v='karar',pasif=false)=>`<button class="d gen" data-a="ulusal" data-i="${i}" data-v="${v}" ${pasif?'disabled':''}>${t}</button>`;
+  const baslik=`<div class="kt"><h3>Ulusal yatırımlar · ${eserler.length}/4</h3>`;
+  if(a){
+    const q=projeler[a.i];
+    return baslik+`<p>${q.ad} · ${q.getiri}</p>`+(a.asama===1?
+      '<p>Etüt bitti. Yapım yöntemini seç.</p>'+
+      dugme('Normal · '+Math.ceil(2*q.gun/3)+' gün',0)+
+      dugme('Hızlı · '+Math.ceil(q.gun/3)+' gün · 8 nüfuz',1,'karar',g.S[I.NUFUZ]<8)+
+      dugme('İptal et · Ödenen bedel iade edilmez',2):
+      `<p>${a.asama?'İnşaat':'Etüt'} · ${Math.max(0,Math.ceil(a.son)-Math.floor(g.gun))} gün kaldı</p>${cubuk((g.gun-a.bas)/(a.son-a.bas))}`)+'</div>';
+  }
+  return baslik+'<p>Tek seferde bir proje yürütülür. Etüt bitince yapım yöntemini seç. Kazanımlar bu ülke boyunca sürer.</p>'+
+    projeler.map((q,i)=>`<p><b>${q.ad}</b> · ${q.getiri}</p>`+
+      (eserler.includes(i)?'<p>✓ Hizmette</p>':dugme('Başlat · '+para(butce(g,i))+' · '+q.gun+' gün',i,'basla',g.para<butce(g,i)))).join('')+'</div>';
 }
